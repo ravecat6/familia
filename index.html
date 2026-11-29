@@ -3,190 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#15222b">
-<title>Familia</title>
+<meta name="theme-color" content="#0a0a0b">
+<title>familia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#15222b; --surface:#1e3140; --raised:#274155; --text:#eef3f6; --muted:#8fa6b5;
-  --accent:#ffb38a; --accent-ink:#2a1608; --danger:#ff7b72; --line:#2d4658;
+  color-scheme:dark;
+  --bg:#0a0a0b; --surface:#121214; --raised:#1b1b1e; --line:#27272b;
+  --text:#ece9e2; --soft:#cfccc5; --muted:#85828a;
+  --accent:#ece9e2; --accent-ink:#0a0a0b; --danger:#d2625a;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --ease:cubic-bezier(.2,.9,.25,1);
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 html,body{height:100%}
-body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.4;overflow:hidden}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;overflow:hidden;text-transform:lowercase}
+button,input,textarea{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .15s var(--ease),background-color .2s ease,color .2s ease,opacity .2s ease}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .hidden{display:none!important}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* Auth */
 #auth{height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
-#auth h1{font-size:44px;font-weight:800;letter-spacing:-1px}
-#auth p.sub{color:var(--muted);margin:4px 0 28px}
+#auth>*{animation:rise .7s var(--ease) both}
+#auth>:nth-child(1){animation-delay:.05s}
+#auth>:nth-child(2){animation-delay:.15s}
+#auth>:nth-child(3){animation-delay:.25s}
+#auth>:nth-child(4){animation-delay:.35s}
+#auth h1{font-family:var(--serif);font-weight:400;font-style:italic;font-size:76px;line-height:1;letter-spacing:-1px}
+#auth p.sub{color:var(--muted);margin:10px 0 38px}
 .field{display:block;margin-bottom:14px}
-.field>span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
-.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;transition:border-color .2s ease}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--text)}
 .modal .field input,.modal .field textarea{background:var(--bg)}
 .field textarea{resize:none;height:76px}
-.btn{width:100%;background:var(--accent);color:var(--accent-ink);font-weight:800;border-radius:12px;padding:13px}
-.btn.ghost{background:var(--raised);color:var(--text);font-weight:600}
-.btn.danger{background:none;color:var(--danger);font-weight:600}
-.swap{margin-top:16px;text-align:center;color:var(--muted)}
-.swap button{color:var(--accent);font-weight:600}
+.btn{width:100%;background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:13px;letter-spacing:.02em}
+.btn:hover{background:#fff}
+.btn.ghost{background:var(--raised);color:var(--text);font-weight:500}
+.btn.ghost:hover{background:#242428}
+.btn.danger{background:none;color:var(--danger);font-weight:500}
+.btn.danger:hover{background:rgba(210,98,90,.1)}
+.swap{margin-top:18px;text-align:center;color:var(--muted)}
+.swap button{color:var(--text);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .error{color:var(--danger);min-height:22px;margin-bottom:8px;font-size:14px}
 
 /* App shell */
-#app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);animation:fadein .5s ease both}
 header{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
-header .icon{width:40px;height:40px;border-radius:12px;background:var(--surface);font-size:18px}
-header h2{flex:1;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#meBtn{width:40px;height:40px;border-radius:50%;font-size:20px;display:grid;place-items:center;overflow:hidden;padding:0}
+header .icon{width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:18px}
+header .icon:hover{background:var(--raised)}
+header h2{flex:1;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 #msgs{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:2px}
+#msgs.swap{animation:fadein .35s ease}
 .empty{margin:auto;color:var(--muted);text-align:center;padding:24px}
 .msg{display:flex;gap:10px;margin-top:2px}
 .msg.first{margin-top:14px}
-.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden;padding:0}
-.av img{width:100%;height:100%;object-fit:cover;display:block}
+.msg.new{animation:rise .32s var(--ease) both}
+
+/* Avatars: the photo sits absolutely so it always fills the circle */
+.av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden;padding:0}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .av.ghost{height:0;min-height:0}
 .av.sm{width:28px;height:28px;font-size:15px}
 .av.big{width:84px;height:84px;font-size:44px}
+#meBtn.av{width:40px;height:40px;font-size:20px;box-shadow:0 0 0 1px var(--line)}
+
 .body{min-width:0;flex:1}
 .meta{display:flex;align-items:baseline;gap:8px}
-.meta .nm{font-weight:800;padding:0}
+.meta .nm{font-weight:700;padding:0}
 .meta time{color:var(--muted);font-size:12px}
 .meta .del{margin-left:auto;color:var(--muted);font-size:12px;padding:0 4px}
-.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.meta .del:hover{color:var(--danger)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
 
 form#send{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-form#send textarea{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px 14px;resize:none;max-height:120px;height:44px}
-form#send button{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:18px;font-weight:800}
+form#send textarea{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;resize:none;max-height:120px;height:44px;transition:border-color .2s ease}
+form#send textarea:focus{outline:none;border-color:var(--muted)}
+form#send button{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700}
 
 /* Drawer */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
-#drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:var(--surface);z-index:11;padding:calc(16px + env(safe-area-inset-top)) 14px 16px;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .2s}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
+.scrim.show{opacity:1;visibility:visible;transition-delay:0s}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:var(--surface);border-right:1px solid var(--line);z-index:11;padding:calc(16px + env(safe-area-inset-top)) 14px 16px;display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .34s var(--ease)}
 #drawer.open{transform:none}
-#drawer h3{font-size:22px;font-weight:800;margin-bottom:14px}
+#drawer h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:34px;line-height:1;margin-bottom:16px}
 #chList{flex:1;overflow-y:auto}
-#chList button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:600}
+#chList button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:500}
+#chList button:hover{color:var(--text)}
 #chList button.on{background:var(--raised);color:var(--text)}
 #members{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;max-height:34%;overflow-y:auto}
 #members .member{display:flex;align-items:center;gap:10px;width:100%;padding:5px 4px;border-radius:8px;color:var(--text);text-align:left;font-size:15px}
+#members .member:hover{background:var(--raised)}
 
-/* Modals (edit profile + profile card) */
-.modal{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center}
-.modal .back{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-.modal .sheet{position:relative;z-index:1;background:var(--surface);width:100%;max-width:460px;border-radius:20px 20px 0 0;max-height:92dvh;overflow-y:auto}
-.modal .pad{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
-@media(min-width:600px){.modal{align-items:center}.modal .sheet{border-radius:20px}}
-.sheet h3{font-size:20px;font-weight:800;margin-bottom:14px}
+/* Modals: edit profile + profile card */
+.modal{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;pointer-events:none;transition:visibility 0s linear .32s}
+.modal.open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.modal .back{position:absolute;inset:0;background:rgba(0,0,0,.68);opacity:0;transition:opacity .3s ease}
+.modal.open .back{opacity:1}
+.modal .sheet{position:relative;z-index:1;background:var(--surface);border:1px solid var(--line);border-bottom:0;width:100%;max-width:460px;border-radius:20px 20px 0 0;max-height:92dvh;overflow-y:auto;opacity:0;transform:translateY(40px) scale(.97);transition:transform .38s var(--ease),opacity .25s ease}
+.modal.open .sheet{opacity:1;transform:none}
+.modal .pad{padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.modal{align-items:center}.modal .sheet{border-radius:20px;border-bottom:1px solid var(--line)}}
+.sheet h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin-bottom:16px}
 .row{display:flex;gap:8px;margin-top:10px}
-.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.picks button{width:40px;height:40px;border-radius:12px;background:var(--raised);font-size:20px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding:3px}
+.picks button{width:40px;height:40px;border-radius:10px;background:var(--raised);font-size:20px;transition:transform .2s var(--ease),box-shadow .2s ease}
 .picks.colors button{border-radius:50%}
-.picks button.on{outline:3px solid var(--accent)}
-.chip{background:var(--raised);padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.picks button.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text);transform:scale(1.08)}
+.chip{background:var(--raised);border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-weight:500;font-size:14px}
+.chip:hover{background:#242428}
 
-.cbanner,.pbanner{background-size:cover;background-position:center;background-color:var(--raised)}
-.pbanner{height:104px;border-radius:14px;display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;padding:8px}
-.pbanner .chip{background:rgba(0,0,0,.6);color:#fff}
+.pbanner{height:104px;border-radius:14px;display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;padding:8px;background-size:cover;background-position:center;background-color:var(--raised)}
+.pbanner .chip{background:rgba(0,0,0,.65);color:#fff;border-color:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
 .pav{display:flex;align-items:flex-end;gap:10px;margin:-34px 0 16px 12px}
 .pav .av.big{border:5px solid var(--surface)}
 .pavbtns{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:4px}
 
-.cbanner{height:120px}
-.cbody{padding:0 20px calc(20px + env(safe-area-inset-bottom))}
+/* Profile card, with a staggered reveal */
+.cbanner{position:relative;height:124px;overflow:hidden;background:var(--raised)}
+.cbanner .bimg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.18);transition:transform .9s var(--ease),opacity .5s ease}
+.modal.open .cbanner .bimg{opacity:1;transform:none;transition-delay:.05s}
+.cbody{padding:0 22px calc(22px + env(safe-area-inset-bottom))}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .38s ease,transform .45s var(--ease),background-color .2s ease}
+.rv.pop{transform:scale(.55);transition:opacity .3s ease,transform .55s cubic-bezier(.3,1.5,.5,1)}
+.modal.open .rv{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 60ms + 150ms)}
 .cbody .av.big{width:92px;height:92px;margin-top:-46px;border:5px solid var(--surface)}
-.cbody h3{font-size:24px;margin:10px 0 0}
-.since{color:var(--muted);font-size:14px;margin-top:2px}
-.aboutbox{background:var(--bg);border-radius:14px;padding:12px 14px;margin:16px 0}
-.aboutbox b{display:block;font-size:14px;margin-bottom:4px}
-.aboutbox p{white-space:pre-wrap;overflow-wrap:anywhere}
+.cbody h3{font-size:38px;line-height:1.05;margin:12px 0 0}
+.since{color:var(--muted);font-size:14px;margin-top:4px}
+.aboutbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0}
+.aboutbox b{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
+.aboutbox p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
 .aboutbox p.none{color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
 </style>
 </head>
 <body>
 
-<!-- Login / sign up -->
+<!-- log in / sign up -->
 <section id="auth" class="hidden">
-  <h1>Familia</h1>
-  <p class="sub">Just for us.</p>
+  <h1>familia</h1>
+  <p class="sub">just for us.</p>
   <form id="authForm">
-    <label class="field" id="nameField"><span>Display name</span><input id="nameIn" maxlength="24" autocomplete="nickname"></label>
-    <label class="field"><span>Email</span><input id="emailIn" type="email" required autocomplete="email"></label>
-    <label class="field"><span>Password</span><input id="passIn" type="password" required minlength="6" autocomplete="current-password"></label>
+    <label class="field" id="nameField"><span>display name</span><input id="nameIn" maxlength="24" autocomplete="nickname"></label>
+    <label class="field"><span>email</span><input id="emailIn" type="email" required autocomplete="email"></label>
+    <label class="field"><span>password</span><input id="passIn" type="password" required minlength="6" autocomplete="current-password"></label>
     <div class="error" id="authErr" role="alert"></div>
-    <button class="btn" id="authBtn" type="submit">Log in</button>
+    <button class="btn" id="authBtn" type="submit">log in</button>
   </form>
-  <p class="swap"><span id="swapTxt">New here?</span> <button id="swapBtn" type="button">Create an account</button></p>
+  <p class="swap"><span id="swapTxt">new here?</span> <button id="swapBtn" type="button">create an account</button></p>
 </section>
 
-<!-- Main app -->
+<!-- main app -->
 <section id="app" class="hidden">
   <header>
-    <button class="icon" id="menuBtn" aria-label="Open channels">☰</button>
+    <button class="icon" id="menuBtn" aria-label="open channels">☰</button>
     <h2 id="chTitle"># general</h2>
-    <button id="meBtn" aria-label="Edit your profile"></button>
+    <button class="av" id="meBtn" aria-label="edit your profile"></button>
   </header>
   <div id="msgs" aria-live="polite"></div>
   <form id="send">
-    <textarea id="msgIn" rows="1" placeholder="Message" maxlength="2000"></textarea>
-    <button type="submit" aria-label="Send">➤</button>
+    <textarea id="msgIn" rows="1" placeholder="message" maxlength="2000"></textarea>
+    <button type="submit" aria-label="send">➤</button>
   </form>
 </section>
 
-<div class="scrim hidden" id="scrim"></div>
-<aside id="drawer" aria-label="Channels">
-  <h3>Familia</h3>
+<div class="scrim" id="scrim"></div>
+<aside id="drawer" aria-label="channels">
+  <h3>familia</h3>
   <div id="chList"></div>
-  <button class="btn ghost" id="newCh">New channel</button>
+  <button class="btn ghost" id="newCh">new channel</button>
   <div id="members"></div>
 </aside>
 
-<!-- Edit your profile -->
-<div id="modal" class="modal hidden">
+<!-- edit your profile -->
+<div id="modal" class="modal">
   <div class="back"></div>
   <div class="sheet pad">
-    <h3>Your profile</h3>
+    <h3>your profile</h3>
     <div class="pbanner" id="pvBanner">
-      <button type="button" class="chip" id="bnPick">Change banner</button>
-      <button type="button" class="chip" id="bnClear">Remove</button>
+      <button type="button" class="chip" id="bnPick">change banner</button>
+      <button type="button" class="chip" id="bnClear">remove</button>
     </div>
     <div class="pav">
       <div class="av big" id="pvAv"></div>
       <div class="pavbtns">
-        <button type="button" class="chip" id="avPick">Upload photo</button>
-        <button type="button" class="chip" id="avClear">Remove</button>
+        <button type="button" class="chip" id="avPick">upload photo</button>
+        <button type="button" class="chip" id="avClear">remove</button>
       </div>
     </div>
     <input type="file" accept="image/*" id="avFile" class="hidden">
     <input type="file" accept="image/*" id="bnFile" class="hidden">
-    <label class="field"><span>Display name</span><input id="pName" maxlength="24"></label>
-    <div class="field"><span>Emoji (shown when you have no photo)</span><div class="picks" id="pEmoji"></div></div>
-    <div class="field"><span>Color</span><div class="picks colors" id="pColor"></div></div>
-    <label class="field"><span>Bio</span><textarea id="pBio" maxlength="140"></textarea></label>
+    <label class="field"><span>display name</span><input id="pName" maxlength="24"></label>
+    <div class="field"><span>emoji (shown when you have no photo)</span><div class="picks" id="pEmoji"></div></div>
+    <div class="field"><span>color</span><div class="picks colors" id="pColor"></div></div>
+    <label class="field"><span>bio</span><textarea id="pBio" maxlength="140"></textarea></label>
     <div class="error" id="pErr" role="alert"></div>
-    <button class="btn" id="pSave">Save changes</button>
+    <button class="btn" id="pSave">save changes</button>
     <div class="row">
-      <button class="btn ghost" id="pClose">Close</button>
-      <button class="btn danger" id="pOut">Log out</button>
+      <button class="btn ghost" id="pClose">close</button>
+      <button class="btn danger" id="pOut">log out</button>
     </div>
   </div>
 </div>
 
-<!-- View someone's profile -->
-<div id="card" class="modal hidden">
+<!-- view someone's profile -->
+<div id="card" class="modal">
   <div class="back"></div>
   <div class="sheet">
-    <div class="cbanner" id="cBanner"></div>
+    <div class="cbanner"><div class="bimg" id="cBanner"></div></div>
     <div class="cbody">
-      <div class="av big" id="cAv"></div>
-      <h3 id="cName"></h3>
-      <div class="since" id="cSince"></div>
-      <div class="aboutbox"><b>About me</b><p id="cBio"></p></div>
-      <button class="btn" id="cEdit">Edit profile</button>
-      <div class="row"><button class="btn ghost" id="cClose">Close</button></div>
+      <div class="av big rv pop" id="cAv" style="--i:0"></div>
+      <h3 class="rv" id="cName" style="--i:1"></h3>
+      <div class="since rv" id="cSince" style="--i:2"></div>
+      <div class="aboutbox rv" style="--i:3"><b>about me</b><p id="cBio"></p></div>
+      <button class="btn rv" id="cEdit" style="--i:4">edit profile</button>
+      <div class="row rv" style="--i:5"><button class="btn ghost" id="cClose">close</button></div>
     </div>
   </div>
 </div>
@@ -207,11 +247,12 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const $ = s => document.querySelector(s);
 
-const COLORS = ['#5b8def','#e86fa8','#ef6a5e','#f2a93b','#4cc38a','#27b5a6','#8b7bf0','#c2c9d1'];
+const COLORS = ['#ece9e2','#a9a8ad','#6f86a3','#b5424d','#c9a45c','#7f9a85','#8a6b8e','#d98e73'];
 const EMOJI = ['😀','😎','🤠','🥳','🤖','👻','🐱','🐶','🦊','🐸','🐼','🦄','🔥','⚡','🌙','🍕'];
 
 let me = null, profiles = {}, channels = [], channel = 'general', msgs = [];
 let unsubs = [], unsubMsgs = null, signupName = '', mode = 'login', stick = false;
+let seen = new Set(), loaded = false;
 let draft = { emoji: EMOJI[0], color: COLORS[0], avatar: '', banner: '' };
 
 /* ---------- Auth ---------- */
@@ -219,9 +260,9 @@ function setMode(m) {
   mode = m;
   const signup = m === 'signup';
   $('#nameField').classList.toggle('hidden', !signup);
-  $('#authBtn').textContent = signup ? 'Create account' : 'Log in';
-  $('#swapTxt').textContent = signup ? 'Already have an account?' : 'New here?';
-  $('#swapBtn').textContent = signup ? 'Log in' : 'Create an account';
+  $('#authBtn').textContent = signup ? 'create account' : 'log in';
+  $('#swapTxt').textContent = signup ? 'already have an account?' : 'new here?';
+  $('#swapBtn').textContent = signup ? 'log in' : 'create an account';
   $('#passIn').autocomplete = signup ? 'new-password' : 'current-password';
   $('#authErr').textContent = '';
 }
@@ -229,13 +270,13 @@ $('#swapBtn').onclick = () => setMode(mode === 'login' ? 'signup' : 'login');
 
 function friendly(e) {
   const c = e.code || '';
-  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Email or password is wrong.';
-  if (c.includes('email-already-in-use')) return 'That email already has an account. Try logging in.';
-  if (c.includes('weak-password')) return 'Password needs at least 6 characters.';
-  if (c.includes('invalid-email')) return 'Enter a valid email address.';
-  if (c.includes('admin-restricted') || c.includes('operation-not-allowed')) return 'Sign-ups are closed. Ask the group owner to add you.';
-  if (c.includes('too-many-requests')) return 'Too many tries. Wait a minute and try again.';
-  return e.message || 'Something went wrong.';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'email or password is wrong.';
+  if (c.includes('email-already-in-use')) return 'that email already has an account. try logging in.';
+  if (c.includes('weak-password')) return 'password needs at least 6 characters.';
+  if (c.includes('invalid-email')) return 'enter a valid email address.';
+  if (c.includes('admin-restricted') || c.includes('operation-not-allowed')) return 'sign-ups are closed. ask the group owner to add you.';
+  if (c.includes('too-many-requests')) return 'too many tries. wait a minute and try again.';
+  return e.message || 'something went wrong.';
 }
 
 $('#authForm').onsubmit = async ev => {
@@ -245,7 +286,7 @@ $('#authForm').onsubmit = async ev => {
   try {
     if (mode === 'signup') {
       signupName = $('#nameIn').value.trim();
-      if (!signupName) { $('#authErr').textContent = 'Pick a display name.'; return; }
+      if (!signupName) { $('#authErr').textContent = 'pick a display name.'; return; }
       await auth.createUserWithEmailAndPassword(email, pass);
     } else {
       await auth.signInWithEmailAndPassword(email, pass);
@@ -254,7 +295,7 @@ $('#authForm').onsubmit = async ev => {
 };
 
 auth.onAuthStateChanged(async u => {
-  if (!u) { me = null; stopAll(); closeAllModals(); show('auth'); return; }
+  if (!u) { me = null; stopAll(); closeAllModals(); closeDrawer(); show('auth'); return; }
   me = u;
   try {
     const ref = db.collection('users').doc(u.uid);
@@ -301,21 +342,25 @@ function startApp() {
 function openChannel(id) {
   channel = id;
   if (unsubMsgs) unsubMsgs();
-  msgs = [];
+  msgs = []; seen = new Set(); loaded = false;
   const c = channels.find(c => c.id === id);
   $('#chTitle').textContent = '# ' + (c ? c.name : id);
+  const box = $('#msgs');
+  box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
   renderChannels(); renderMsgs(true);
   let initial = true;
   unsubMsgs = db.collection('channels').doc(id).collection('messages')
     .orderBy('createdAt').limitToLast(200)
     .onSnapshot(s => {
       msgs = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
-      renderMsgs(initial); initial = false;
+      renderMsgs(initial);
+      if (initial) loaded = true;
+      initial = false;
     }, e => console.error(e));
 }
 
 /* ---------- Rendering ---------- */
-const prof = uid => profiles[uid] || { name: 'Unknown', emoji: '👤', color: '#6b7f8d', bio: '', avatar: '', banner: '' };
+const prof = uid => profiles[uid] || { name: 'unknown', emoji: '👤', color: '#6b7f8d', bio: '', avatar: '', banner: '' };
 
 function setAv(el, p) {
   el.textContent = '';
@@ -328,7 +373,9 @@ function setAv(el, p) {
 }
 function setBanner(el, p) {
   el.style.backgroundColor = p.color;
-  el.style.backgroundImage = p.banner ? 'url("' + p.banner + '")' : 'none';
+  el.style.backgroundImage = p.banner
+    ? 'url("' + p.banner + '")'
+    : 'linear-gradient(135deg, ' + p.color + ', #0d0d0f 85%)';
 }
 
 function renderMe() {
@@ -374,7 +421,7 @@ function renderMsgs(force) {
   box.textContent = '';
   if (!msgs.length) {
     const e = document.createElement('div');
-    e.className = 'empty'; e.textContent = 'No messages yet. Say hi.';
+    e.className = 'empty'; e.textContent = 'no messages yet. say hi.';
     box.appendChild(e); return;
   }
   let last = null;
@@ -385,12 +432,12 @@ function renderMsgs(force) {
     last = { uid: m.uid, t };
 
     const row = document.createElement('div');
-    row.className = 'msg' + (first ? ' first' : '');
+    row.className = 'msg' + (first ? ' first' : '') + (loaded && !seen.has(m.id) ? ' new' : '');
 
     let av;
     if (first) {
       av = document.createElement('button'); av.type = 'button'; av.className = 'av';
-      av.setAttribute('aria-label', `View ${p.name}'s profile`);
+      av.setAttribute('aria-label', `view ${p.name}'s profile`);
       setAv(av, p);
       av.onclick = () => showCard(m.uid);
     } else {
@@ -407,7 +454,7 @@ function renderMsgs(force) {
       meta.append(n, tm);
       if (me && m.uid === me.uid) {
         const del = document.createElement('button'); del.className = 'del'; del.type = 'button'; del.textContent = 'delete';
-        del.onclick = () => { if (confirm('Delete this message?')) db.collection('channels').doc(channel).collection('messages').doc(m.id).delete(); };
+        del.onclick = () => { if (confirm('delete this message?')) db.collection('channels').doc(channel).collection('messages').doc(m.id).delete(); };
         meta.appendChild(del);
       }
       body.appendChild(meta);
@@ -417,6 +464,7 @@ function renderMsgs(force) {
     row.append(av, body);
     box.appendChild(row);
   });
+  msgs.forEach(m => seen.add(m.id));
   box.scrollTop = toBottom ? box.scrollHeight : prev;
 }
 
@@ -436,16 +484,16 @@ $('#send').onsubmit = async e => {
     await db.collection('channels').doc(channel).collection('messages').add({
       uid: me.uid, text, createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-  } catch (err) { input.value = text; alert('Message not sent: ' + err.message); }
+  } catch (err) { input.value = text; alert('message not sent: ' + err.message); }
 };
 
 /* ---------- Drawer & channels ---------- */
-const openDrawer = () => { $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); };
-const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); };
+const openDrawer = () => { $('#drawer').classList.add('open'); $('#scrim').classList.add('show'); };
+function closeDrawer() { $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show'); }
 $('#menuBtn').onclick = openDrawer;
 $('#scrim').onclick = closeDrawer;
 $('#newCh').onclick = async () => {
-  const raw = prompt('Channel name');
+  const raw = prompt('channel name');
   if (!raw) return;
   const id = raw.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
   if (!id) return;
@@ -453,15 +501,16 @@ $('#newCh').onclick = async () => {
     await db.collection('channels').doc(id).set({ name: id });
     closeDrawer();
     setTimeout(() => openChannel(id), 300);
-  } catch (e) { alert('Could not create channel: ' + e.message); }
+  } catch (e) { alert('could not create channel: ' + e.message); }
 };
 
 /* ---------- Modals ---------- */
-function closeAllModals() { $('#modal').classList.add('hidden'); $('#card').classList.add('hidden'); }
+function closeAllModals() { $('#modal').classList.remove('open'); $('#card').classList.remove('open'); }
 document.querySelectorAll('.modal .back').forEach(b => b.onclick = closeAllModals);
 $('#pClose').onclick = closeAllModals;
 $('#cClose').onclick = closeAllModals;
 $('#pOut').onclick = () => { closeAllModals(); auth.signOut(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAllModals(); closeDrawer(); } });
 
 /* ---------- View a profile ---------- */
 function showCard(uid) {
@@ -470,42 +519,44 @@ function showCard(uid) {
   setAv($('#cAv'), p);
   $('#cName').textContent = p.name;
   const j = p.joinedAt && p.joinedAt.toDate ? p.joinedAt.toDate() : null;
-  $('#cSince').textContent = j ? 'Member since ' + j.toLocaleDateString([], { month: 'long', year: 'numeric' }) : '';
+  $('#cSince').textContent = j ? 'member since ' + j.toLocaleDateString([], { month: 'long', year: 'numeric' }) : '';
   const bio = $('#cBio');
-  bio.textContent = p.bio || 'No bio yet.';
+  bio.textContent = p.bio || 'no bio yet.';
   bio.className = p.bio ? '' : 'none';
   $('#cEdit').classList.toggle('hidden', !(me && uid === me.uid));
-  $('#card').classList.remove('hidden');
+  $('#card').classList.add('open');
 }
-$('#cEdit').onclick = () => { closeAllModals(); openEdit(); };
+$('#cEdit').onclick = () => { closeAllModals(); setTimeout(openEdit, 160); };
 
 /* ---------- Edit your profile ---------- */
-function drawPicks() {
-  const eBox = $('#pEmoji'); eBox.textContent = '';
+const emojiBtns = [], colorBtns = [];
+function buildPicks() {
   EMOJI.forEach(em => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = em;
-    if (em === draft.emoji) b.className = 'on';
     b.onclick = () => { draft.emoji = em; drawPicks(); };
-    eBox.appendChild(b);
+    $('#pEmoji').appendChild(b); emojiBtns.push([em, b]);
   });
-  const cBox = $('#pColor'); cBox.textContent = '';
   COLORS.forEach(c => {
     const b = document.createElement('button'); b.type = 'button'; b.style.background = c;
-    b.setAttribute('aria-label', 'Color ' + c);
-    if (c === draft.color) b.className = 'on';
+    b.setAttribute('aria-label', 'color ' + c);
     b.onclick = () => { draft.color = c; drawPicks(); };
-    cBox.appendChild(b);
+    $('#pColor').appendChild(b); colorBtns.push([c, b]);
   });
+}
+function drawPicks() {
+  emojiBtns.forEach(([em, b]) => b.classList.toggle('on', em === draft.emoji));
+  colorBtns.forEach(([c, b]) => b.classList.toggle('on', c === draft.color));
   setAv($('#pvAv'), draft);
   setBanner($('#pvBanner'), draft);
 }
+buildPicks();
 
 function openEdit() {
   const p = prof(me.uid);
   draft = { emoji: p.emoji, color: p.color, avatar: p.avatar || '', banner: p.banner || '' };
   $('#pName').value = p.name; $('#pBio').value = p.bio || ''; $('#pErr').textContent = '';
   drawPicks();
-  $('#modal').classList.remove('hidden');
+  $('#modal').classList.add('open');
 }
 $('#meBtn').onclick = openEdit;
 
@@ -517,14 +568,14 @@ function processImage(file, w, h, quality) {
     img.onload = () => {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d');
-      x.fillStyle = '#1e3140'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#121214'; x.fillRect(0, 0, w, h);
       const s = Math.max(w / img.width, h / img.height);
       const dw = img.width * s, dh = img.height * s;
       x.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
       URL.revokeObjectURL(url);
       resolve(c.toDataURL('image/jpeg', quality));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image. Try a JPG or PNG.')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('could not read that image. try a jpg or png.')); };
     img.src = url;
   });
 }
@@ -545,7 +596,7 @@ $('#bnClear').onclick = () => { draft.banner = ''; drawPicks(); };
 
 $('#pSave').onclick = async () => {
   const name = $('#pName').value.trim();
-  if (!name) { $('#pErr').textContent = 'Display name can\u2019t be empty.'; return; }
+  if (!name) { $('#pErr').textContent = 'display name can\u2019t be empty.'; return; }
   try {
     await db.collection('users').doc(me.uid).set({
       name, emoji: draft.emoji, color: draft.color, bio: $('#pBio').value.trim(),
