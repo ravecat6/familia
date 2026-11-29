@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15222b">
+<title>Familia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15222b; --surface:#1e3140; --raised:#274155; --text:#eef3f6; --muted:#8fa6b5;
+  --accent:#ffb38a; --accent-ink:#2a1608; --danger:#ff7b72; --line:#2d4658;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.4;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Auth */
+#auth{height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+#auth h1{font-size:44px;font-weight:800;letter-spacing:-1px}
+#auth p.sub{color:var(--muted);margin:4px 0 28px}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.field textarea{resize:none;height:76px}
+.btn{width:100%;background:var(--accent);color:var(--accent-ink);font-weight:800;border-radius:12px;padding:13px}
+.btn.ghost{background:var(--surface);color:var(--text);font-weight:600}
+.btn.danger{background:none;color:var(--danger);font-weight:600}
+.swap{margin-top:16px;text-align:center;color:var(--muted)}
+.swap button{color:var(--accent);font-weight:600}
+.error{color:var(--danger);min-height:22px;margin-bottom:8px;font-size:14px}
+
+/* App shell */
+#app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+header .icon{width:40px;height:40px;border-radius:12px;background:var(--surface);font-size:18px}
+header h2{flex:1;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meBtn{width:40px;height:40px;border-radius:50%;font-size:20px;display:grid;place-items:center}
+
+#msgs{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:2px}
+.empty{margin:auto;color:var(--muted);text-align:center;padding:24px}
+.msg{display:flex;gap:10px;margin-top:2px}
+.msg.first{margin-top:14px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+.av.ghost{visibility:hidden}
+.body{min-width:0;flex:1}
+.meta{display:flex;align-items:baseline;gap:8px}
+.meta b{font-weight:800}
+.meta time{color:var(--muted);font-size:12px}
+.meta .del{margin-left:auto;color:var(--muted);font-size:12px;padding:0 4px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+
+form#send{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+form#send textarea{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px 14px;resize:none;max-height:120px;height:44px}
+form#send button{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:18px;font-weight:800}
+
+/* Drawer + modal */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:var(--surface);z-index:11;padding:calc(16px + env(safe-area-inset-top)) 14px 16px;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .2s}
+#drawer.open{transform:none}
+#drawer h3{font-size:22px;font-weight:800;margin-bottom:14px}
+#chList{flex:1;overflow-y:auto}
+#chList button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:600}
+#chList button.on{background:var(--raised);color:var(--text)}
+#members{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;max-height:30%;overflow-y:auto;font-size:14px;color:var(--muted)}
+#members div{padding:3px 0}
+
+#modal{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center}
+#modal .sheet{position:relative;background:var(--surface);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto}
+.sheet h3{font-size:20px;font-weight:800;margin-bottom:14px}
+.preview{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.preview .av{width:56px;height:56px;font-size:30px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.picks button{width:40px;height:40px;border-radius:12px;background:var(--raised);font-size:20px}
+.picks.colors button{border-radius:50%}
+.picks button.on{outline:3px solid var(--accent)}
+.row{display:flex;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- Login / sign up -->
+<section id="auth" class="hidden">
+  <h1>Familia</h1>
+  <p class="sub">Just for us.</p>
+  <form id="authForm">
+    <label class="field" id="nameField"><span>Display name</span><input id="nameIn" maxlength="24" autocomplete="nickname"></label>
+    <label class="field"><span>Email</span><input id="emailIn" type="email" required autocomplete="email"></label>
+    <label class="field"><span>Password</span><input id="passIn" type="password" required minlength="6" autocomplete="current-password"></label>
+    <div class="error" id="authErr" role="alert"></div>
+    <button class="btn" id="authBtn" type="submit">Log in</button>
+  </form>
+  <p class="swap"><span id="swapTxt">New here?</span> <button id="swapBtn" type="button">Create an account</button></p>
+</section>
+
+<!-- Main app -->
+<section id="app" class="hidden">
+  <header>
+    <button class="icon" id="menuBtn" aria-label="Open channels">☰</button>
+    <h2 id="chTitle"># general</h2>
+    <button id="meBtn" aria-label="Edit your profile"></button>
+  </header>
+  <div id="msgs" aria-live="polite"></div>
+  <form id="send">
+    <textarea id="msgIn" rows="1" placeholder="Message" maxlength="2000"></textarea>
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<div class="scrim hidden" id="scrim"></div>
+<aside id="drawer" aria-label="Channels">
+  <h3>Familia</h3>
+  <div id="chList"></div>
+  <button class="btn ghost" id="newCh">New channel</button>
+  <div id="members"></div>
+</aside>
+
+<div id="modal" class="hidden">
+  <div class="scrim" id="modalScrim"></div>
+  <div class="sheet">
+    <h3>Your profile</h3>
+    <div class="preview"><div class="av" id="pvAv"></div><b id="pvName"></b></div>
+    <label class="field"><span>Display name</span><input id="pName" maxlength="24"></label>
+    <div class="field"><span>Avatar</span><div class="picks" id="pEmoji"></div></div>
+    <div class="field"><span>Color</span><div class="picks colors" id="pColor"></div></div>
+    <label class="field"><span>Bio</span><textarea id="pBio" maxlength="140"></textarea></label>
+    <div class="error" id="pErr"></div>
+    <button class="btn" id="pSave">Save changes</button>
+    <div class="row">
+      <button class="btn ghost" id="pClose">Close</button>
+      <button class="btn danger" id="pOut">Log out</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAe4jrsgJOhkSygXKOPmtfpSA2gQMhCqsY",
+  authDomain: "familia-520ea.firebaseapp.com",
+  projectId: "familia-520ea",
+  storageBucket: "familia-520ea.firebasestorage.app",
+  messagingSenderId: "212277302082",
+  appId: "1:212277302082:web:d8502b8fa66530042ceedb"
+});
+const auth = firebase.auth();
+const db = firebase.firestore();
+const $ = s => document.querySelector(s);
+
+const COLORS = ['#5b8def','#e86fa8','#ef6a5e','#f2a93b','#4cc38a','#27b5a6','#8b7bf0','#c2c9d1'];
+const EMOJI = ['😀','😎','🤠','🥳','🤖','👻','🐱','🐶','🦊','🐸','🐼','🦄','🔥','⚡','🌙','🍕'];
+
+let me = null, profiles = {}, channels = [], channel = 'general', msgs = [];
+let unsubs = [], unsubMsgs = null, signupName = '', mode = 'login';
+let draft = { emoji: EMOJI[0], color: COLORS[0] };
+
+/* ---------- Auth ---------- */
+function setMode(m) {
+  mode = m;
+  const signup = m === 'signup';
+  $('#nameField').classList.toggle('hidden', !signup);
+  $('#authBtn').textContent = signup ? 'Create account' : 'Log in';
+  $('#swapTxt').textContent = signup ? 'Already have an account?' : 'New here?';
+  $('#swapBtn').textContent = signup ? 'Log in' : 'Create an account';
+  $('#passIn').autocomplete = signup ? 'new-password' : 'current-password';
+  $('#authErr').textContent = '';
+}
+$('#swapBtn').onclick = () => setMode(mode === 'login' ? 'signup' : 'login');
+
+function friendly(e) {
+  const c = e.code || '';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Email or password is wrong.';
+  if (c.includes('email-already-in-use')) return 'That email already has an account. Try logging in.';
+  if (c.includes('weak-password')) return 'Password needs at least 6 characters.';
+  if (c.includes('invalid-email')) return 'Enter a valid email address.';
+  if (c.includes('admin-restricted') || c.includes('operation-not-allowed')) return 'Sign-ups are closed. Ask the group owner to add you.';
+  if (c.includes('too-many-requests')) return 'Too many tries. Wait a minute and try again.';
+  return e.message || 'Something went wrong.';
+}
+
+$('#authForm').onsubmit = async ev => {
+  ev.preventDefault();
+  $('#authErr').textContent = '';
+  const email = $('#emailIn').value.trim(), pass = $('#passIn').value;
+  try {
+    if (mode === 'signup') {
+      signupName = $('#nameIn').value.trim();
+      if (!signupName) { $('#authErr').textContent = 'Pick a display name.'; return; }
+      await auth.createUserWithEmailAndPassword(email, pass);
+    } else {
+      await auth.signInWithEmailAndPassword(email, pass);
+    }
+  } catch (e) { $('#authErr').textContent = friendly(e); }
+};
+
+auth.onAuthStateChanged(async u => {
+  if (!u) { me = null; stopAll(); show('auth'); return; }
+  me = u;
+  try {
+    const ref = db.collection('users').doc(u.uid);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      await ref.set({ name: signupName || (u.email || 'friend').split('@')[0], emoji: EMOJI[0], color: COLORS[0], bio: '' });
+    }
+  } catch (e) { console.error(e); }
+  show('app');
+  startApp();
+});
+
+function show(which) {
+  $('#auth').classList.toggle('hidden', which !== 'auth');
+  $('#app').classList.toggle('hidden', which !== 'app');
+}
+function stopAll() {
+  unsubs.forEach(f => f()); unsubs = [];
+  if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  profiles = {}; channels = []; msgs = [];
+}
+
+/* ---------- Data ---------- */
+function startApp() {
+  stopAll();
+  unsubs.push(db.collection('users').onSnapshot(s => {
+    profiles = {};
+    s.forEach(d => profiles[d.id] = d.data());
+    renderMe(); renderMembers(); renderMsgs(false);
+  }, e => console.error(e)));
+
+  unsubs.push(db.collection('channels').onSnapshot(async s => {
+    if (s.empty) { await db.collection('channels').doc('general').set({ name: 'general' }); return; }
+    channels = s.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a, b) => a.name.localeCompare(b.name));
+    if (!channels.some(c => c.id === channel)) channel = channels[0].id;
+    renderChannels();
+    if (!unsubMsgs) openChannel(channel);
+  }, e => console.error(e)));
+}
+
+function openChannel(id) {
+  channel = id;
+  if (unsubMsgs) unsubMsgs();
+  msgs = [];
+  const c = channels.find(c => c.id === id);
+  $('#chTitle').textContent = '# ' + (c ? c.name : id);
+  renderChannels(); renderMsgs(true);
+  unsubMsgs = db.collection('channels').doc(id).collection('messages')
+    .orderBy('createdAt').limitToLast(200)
+    .onSnapshot(s => {
+      msgs = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+      renderMsgs(true);
+    }, e => console.error(e));
+}
+
+/* ---------- Rendering ---------- */
+const prof = uid => profiles[uid] || { name: 'Unknown', emoji: '👤', color: '#6b7f8d', bio: '' };
+
+function renderMe() {
+  if (!me) return;
+  const p = prof(me.uid);
+  const b = $('#meBtn');
+  b.textContent = p.emoji; b.style.background = p.color;
+}
+
+function renderChannels() {
+  const box = $('#chList'); box.textContent = '';
+  channels.forEach(c => {
+    const b = document.createElement('button');
+    b.textContent = '# ' + c.name;
+    if (c.id === channel) b.className = 'on';
+    b.onclick = () => { closeDrawer(); if (c.id !== channel) openChannel(c.id); };
+    box.appendChild(b);
+  });
+}
+
+function renderMembers() {
+  const box = $('#members'); box.textContent = '';
+  Object.values(profiles).forEach(p => {
+    const d = document.createElement('div');
+    d.textContent = p.emoji + '  ' + p.name;
+    box.appendChild(d);
+  });
+}
+
+function fmtTime(ts) {
+  if (!ts || !ts.toDate) return '';
+  const d = ts.toDate(), now = new Date();
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + t;
+}
+
+function renderMsgs(scroll) {
+  const box = $('#msgs');
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  box.textContent = '';
+  if (!msgs.length) {
+    const e = document.createElement('div');
+    e.className = 'empty'; e.textContent = 'No messages yet. Say hi.';
+    box.appendChild(e); return;
+  }
+  let last = null;
+  msgs.forEach(m => {
+    const p = prof(m.uid);
+    const t = m.createdAt && m.createdAt.toMillis ? m.createdAt.toMillis() : 0;
+    const first = !last || last.uid !== m.uid || t - last.t > 5 * 60 * 1000;
+    last = { uid: m.uid, t };
+
+    const row = document.createElement('div');
+    row.className = 'msg' + (first ? ' first' : '');
+    const av = document.createElement('div');
+    av.className = 'av' + (first ? '' : ' ghost');
+    av.style.background = p.color; av.textContent = p.emoji;
+    const body = document.createElement('div'); body.className = 'body';
+    if (first) {
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const n = document.createElement('b'); n.textContent = p.name; n.style.color = p.color;
+      const tm = document.createElement('time'); tm.textContent = fmtTime(m.createdAt);
+      meta.append(n, tm);
+      if (me && m.uid === me.uid) {
+        const del = document.createElement('button'); del.className = 'del'; del.textContent = 'delete';
+        del.onclick = () => { if (confirm('Delete this message?')) db.collection('channels').doc(channel).collection('messages').doc(m.id).delete(); };
+        meta.appendChild(del);
+      }
+      body.appendChild(meta);
+    }
+    const tx = document.createElement('div'); tx.className = 'text'; tx.textContent = m.text;
+    body.appendChild(tx);
+    row.append(av, body);
+    box.appendChild(row);
+  });
+  if (scroll && (nearBottom || msgs.length)) box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- Sending ---------- */
+const input = $('#msgIn');
+input.addEventListener('input', () => { input.style.height = '44px'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) { e.preventDefault(); $('#send').requestSubmit(); }
+});
+$('#send').onsubmit = async e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || !me) return;
+  input.value = ''; input.style.height = '44px';
+  try {
+    await db.collection('channels').doc(channel).collection('messages').add({
+      uid: me.uid, text, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch (err) { input.value = text; alert('Message not sent: ' + err.message); }
+};
+
+/* ---------- Drawer & channels ---------- */
+const openDrawer = () => { $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); };
+const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); };
+$('#menuBtn').onclick = openDrawer;
+$('#scrim').onclick = closeDrawer;
+$('#newCh').onclick = async () => {
+  const raw = prompt('Channel name');
+  if (!raw) return;
+  const id = raw.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+  if (!id) return;
+  try {
+    await db.collection('channels').doc(id).set({ name: id });
+    closeDrawer();
+    setTimeout(() => openChannel(id), 300);
+  } catch (e) { alert('Could not create channel: ' + e.message); }
+};
+
+/* ---------- Profile ---------- */
+function drawPicks() {
+  const eBox = $('#pEmoji'); eBox.textContent = '';
+  EMOJI.forEach(em => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = em;
+    if (em === draft.emoji) b.className = 'on';
+    b.onclick = () => { draft.emoji = em; drawPicks(); };
+    eBox.appendChild(b);
+  });
+  const cBox = $('#pColor'); cBox.textContent = '';
+  COLORS.forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = c;
+    b.setAttribute('aria-label', 'Color ' + c);
+    if (c === draft.color) b.className = 'on';
+    b.onclick = () => { draft.color = c; drawPicks(); };
+    cBox.appendChild(b);
+  });
+  const av = $('#pvAv'); av.textContent = draft.emoji; av.style.background = draft.color;
+  $('#pvName').textContent = $('#pName').value || 'Your name';
+}
+$('#meBtn').onclick = () => {
+  const p = prof(me.uid);
+  draft = { emoji: p.emoji, color: p.color };
+  $('#pName').value = p.name; $('#pBio').value = p.bio || ''; $('#pErr').textContent = '';
+  drawPicks();
+  $('#modal').classList.remove('hidden');
+};
+$('#pName').addEventListener('input', () => { $('#pvName').textContent = $('#pName').value || 'Your name'; });
+const closeModal = () => $('#modal').classList.add('hidden');
+$('#pClose').onclick = closeModal;
+$('#modalScrim').onclick = closeModal;
+$('#pOut').onclick = () => { closeModal(); auth.signOut(); };
+$('#pSave').onclick = async () => {
+  const name = $('#pName').value.trim();
+  if (!name) { $('#pErr').textContent = 'Display name can\u2019t be empty.'; return; }
+  try {
+    await db.collection('users').doc(me.uid).set({ name, emoji: draft.emoji, color: draft.color, bio: $('#pBio').value.trim() });
+    closeModal();
+  } catch (e) { $('#pErr').textContent = e.message; }
+};
+
+setMode('login');
+</script>
+</body>
+</html>
