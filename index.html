@@ -19,8 +19,10 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 html,body{height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;overflow:hidden;text-transform:lowercase}
-button,input,textarea{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
+body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+/* lowercase is for the interface only; what people type shows as typed */
+.meta time,.since,.error{text-transform:lowercase}
 button{cursor:pointer;border:0;background:none;transition:transform .15s var(--ease),background-color .2s ease,color .2s ease,opacity .2s ease}
 button:active{transform:scale(.96)}
 :focus-visible{outline:2px solid var(--text);outline-offset:2px}
