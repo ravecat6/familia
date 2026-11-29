@@ -18,6 +18,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;overflow:hidden;text-transform:lowercase}
 button,input,textarea{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;transition:transform .15s var(--ease),background-color .2s ease,color .2s ease,opacity .2s ease}
@@ -34,7 +35,7 @@ button:active{transform:scale(.96)}
 #auth>:nth-child(2){animation-delay:.15s}
 #auth>:nth-child(3){animation-delay:.25s}
 #auth>:nth-child(4){animation-delay:.35s}
-#auth h1{font-family:var(--serif);font-weight:400;font-style:italic;font-size:76px;line-height:1;letter-spacing:-1px}
+#auth h1{font-family:var(--serif);font-weight:400;font-style:italic;font-size:clamp(52px,19vw,76px);line-height:1.1;letter-spacing:-1px;overflow-wrap:anywhere}
 #auth p.sub{color:var(--muted);margin:10px 0 38px}
 .field{display:block;margin-bottom:14px}
 .field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
@@ -57,10 +58,10 @@ button:active{transform:scale(.96)}
 header{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
 header .icon{width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:18px}
 header .icon:hover{background:var(--raised)}
-header h2{flex:1;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h2{flex:1;min-width:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,7vw,28px);line-height:1.35;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 #msgs{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:2px}
-#msgs.swap{animation:fadein .35s ease}
+#msgs.chfade{animation:fadein .35s ease}
 .empty{margin:auto;color:var(--muted);text-align:center;padding:24px}
 .msg{display:flex;gap:10px;margin-top:2px}
 .msg.first{margin-top:14px}
@@ -134,7 +135,7 @@ form#send button{width:44px;height:44px;border-radius:50%;background:var(--accen
 .rv.pop{transform:scale(.55);transition:opacity .3s ease,transform .55s cubic-bezier(.3,1.5,.5,1)}
 .modal.open .rv{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 60ms + 150ms)}
 .cbody .av.big{width:92px;height:92px;margin-top:-46px;border:5px solid var(--surface)}
-.cbody h3{font-size:38px;line-height:1.05;margin:12px 0 0}
+.cbody h3{font-size:clamp(30px,9vw,38px);line-height:1.15;margin:12px 0 0;overflow-wrap:anywhere}
 .since{color:var(--muted);font-size:14px;margin-top:4px}
 .aboutbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0}
 .aboutbox b{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
@@ -346,7 +347,7 @@ function openChannel(id) {
   const c = channels.find(c => c.id === id);
   $('#chTitle').textContent = '# ' + (c ? c.name : id);
   const box = $('#msgs');
-  box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
+  box.classList.remove('chfade'); void box.offsetWidth; box.classList.add('chfade');
   renderChannels(); renderMsgs(true);
   let initial = true;
   unsubMsgs = db.collection('channels').doc(id).collection('messages')
