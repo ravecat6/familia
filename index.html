@@ -63,12 +63,12 @@ header .icon{position:relative;display:grid;place-items:center;width:40px;height
 header .icon:hover{background:var(--raised)}
 header h2{flex:1;min-width:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,7vw,28px);line-height:1.35;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-#msgs{flex:1;overflow-y:auto;padding:12px 12px 22px;display:flex;flex-direction:column;gap:2px}
+#msgs{flex:1;overflow-x:hidden;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:2px}
 #msgs.chfade{animation:fadein .35s ease}
 .empty{margin:auto;color:var(--muted);text-align:center;padding:24px}
-.msg{display:flex;gap:10px;margin-top:2px}
+.msg{position:relative;touch-action:pan-y;display:flex;gap:10px;margin-top:2px}
 .msg.first{margin-top:14px}
-.msg.new{animation:rise .32s var(--ease) both}
+.msg.new{animation:rise .32s var(--ease)}
 
 /* Avatars: the photo sits absolutely so it always fills the circle */
 .av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden;padding:0}
@@ -92,10 +92,36 @@ header h2{flex:1;min-width:0;font-family:var(--serif);font-weight:400;font-size:
 .meta{display:flex;align-items:baseline;gap:8px}
 .meta .nm{font-weight:700;padding:0}
 .meta time{color:var(--muted);font-size:12px}
-.meta .del{margin-left:auto;color:var(--muted);font-size:12px;padding:0 4px}
-.meta .del:hover,.rowdel:hover{color:var(--danger)}
-.rowdel{display:none;margin-top:4px;color:var(--muted);font-size:12px;padding:2px 0}
-.msg.sel .rowdel{display:block}
+
+/* Replies: quote line, hover/tap actions, swipe hint */
+.msg.hasreply>.av{margin-top:22px}
+.rq{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;height:20px;margin-bottom:2px;padding:0;font-size:13px;color:var(--muted);text-align:left}
+.rq::before{content:"";position:absolute;left:-29px;top:10px;width:25px;height:12px;border-left:2px solid var(--line);border-top:2px solid var(--line);border-top-left-radius:8px;pointer-events:none}
+.rq:hover .rqtext{color:var(--text)}
+.rqname{flex:none;max-width:45%;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rqtext{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .2s ease}
+.macts{position:absolute;right:0;top:-14px;z-index:2;display:flex;gap:2px;padding:3px;background:var(--raised);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s ease,transform .2s var(--ease),visibility 0s linear .15s}
+.msg.sel .macts{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+@media (hover:hover){.msg:hover .macts{opacity:1;visibility:visible;transform:none;transition-delay:0s}}
+.macts button{padding:5px 11px;border-radius:7px;font-size:13px;font-weight:500;color:var(--soft)}
+.macts button:hover{background:#2b2b30;color:var(--text)}
+.macts button.dng:hover{color:var(--danger)}
+.msg::before{content:"\21a9";position:absolute;left:-30px;top:50%;margin-top:-12px;width:24px;height:24px;display:grid;place-items:center;font-size:18px;color:var(--muted);opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .2s var(--ease),color .15s ease;pointer-events:none}
+.msg.swiping::before{opacity:1;transform:scale(.9)}
+.msg.armed::before{opacity:1;transform:scale(1.15);color:var(--text)}
+@keyframes flash{0%,55%{background:rgba(236,233,226,.14)}100%{background:transparent}}
+.msg.flash{animation:flash 1.6s ease;border-radius:10px}
+
+/* Typing indicator */
+#typing{display:flex;align-items:center;gap:8px;height:22px;padding:0 14px;font-size:13px;color:var(--muted);opacity:0;transform:translateY(3px);transition:opacity .2s ease,transform .25s var(--ease)}
+#typing.on{opacity:1;transform:none}
+.tdots{display:inline-flex;gap:3px}
+.tdots i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:tbounce 1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.15s}
+.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tbounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-3px);opacity:1}}
+.ttxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbText{flex:1;min-width:0;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
 
 /* Pictures and gifs inside messages */
@@ -250,6 +276,13 @@ form#send textarea:focus{outline:none;border-color:var(--muted)}
   </header>
   <div id="msgs" aria-live="polite"></div>
   <div id="composer">
+    <div id="typing" aria-live="polite"><span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttxt" id="ttxt"></span></div>
+    <div class="pending" id="replybar">
+      <div class="pinner">
+        <span id="rbText"></span>
+        <button type="button" class="chip" id="rbX">cancel</button>
+      </div>
+    </div>
     <div class="pending" id="pending">
       <div class="pinner">
         <div class="pthumb"><img id="pendImg" alt="" style="display:none"><span class="ficon" id="pendIcon" style="display:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span></div>
@@ -378,6 +411,8 @@ let pend = null; // image waiting to be sent: {busy:true} or {data,w,h}
 let cur = { kind: 'channel', id: 'general', uid: null }; // what the chat is showing: a channel or a dm
 let rel = {}, presence = {}, latest = {}, lastRead = {}, dmWatch = new Map(), relLoaded = false, cardUid = null;
 const pairId = (a, b) => [a, b].sort().join('_');
+let typing = {}, typAt = {}, presLoaded = false, typingKey = '', lastTypeWrite = 0; // who is typing where
+let replying = null, selId = null; // message being replied to, message with its actions showing
 let draft = { color: DEFAULT_COLOR, avatar: '', banner: '' };
 
 /* ---------- Small helpers ---------- */
@@ -460,6 +495,7 @@ function stopAll() {
   stopPresence();
   profiles = {}; channels = []; msgs = []; picCache = new Map();
   rel = {}; presence = {}; latest = {}; relLoaded = false;
+  typing = {}; typAt = {}; presLoaded = false; replying = null; selId = null; showReply();
   cur = { kind: 'channel', id: channel, uid: null };
 }
 
@@ -477,8 +513,16 @@ function startApp() {
     s.forEach(d => {
       const v = d.data({ serverTimestamps: 'estimate' });
       presence[d.id] = { state: v.state, lastSeen: v.lastSeen && v.lastSeen.toMillis ? v.lastSeen.toMillis() : 0 };
+      if (d.id !== me.uid) {
+        // a fresh typing stamp means they are typing right now (we judge by when it reached us, not by clocks)
+        const ta = v.typingAt && v.typingAt.toMillis ? v.typingAt.toMillis() : 0;
+        if (!v.typingIn) delete typing[d.id];
+        else if (presLoaded && ta !== typAt[d.id]) typing[d.id] = { k: v.typingIn, seen: Date.now() };
+        typAt[d.id] = ta;
+      }
     });
-    renderMembers(); renderDMs(); renderFriends(); refreshCard();
+    presLoaded = true;
+    renderMembers(); renderDMs(); renderFriends(); refreshCard(); renderTyping();
   }, e => console.error(e)));
 
   unsubs.push(db.collection('friendships').where('users', 'array-contains', me.uid).onSnapshot(s => {
@@ -518,6 +562,7 @@ function openConv(kind, id, title, placeholder, uid) {
   cur = { kind, id, uid: uid || null };
   if (unsubMsgs) unsubMsgs();
   msgs = []; seen = new Set(); loaded = false; picCache = new Map();
+  replying = null; selId = null; showReply(); stopTyping();
   $('#chTitle').textContent = title;
   input.placeholder = placeholder;
   const box = $('#msgs');
@@ -710,6 +755,39 @@ async function deleteMsg(id) {
   } catch (e) { toast('could not delete: ' + e.message); }
 }
 
+function applySel() {
+  document.querySelectorAll('#msgs .msg').forEach(r => r.classList.toggle('sel', r.dataset.id === selId));
+}
+function snipOf(m) {
+  const t = (m.text || '').replace(/\s+/g, ' ').trim();
+  if (t) return t.slice(0, 100);
+  if (m.image) return 'image';
+  if (m.file) return m.file.name || 'file';
+  return 'message';
+}
+function startReply(m) {
+  replying = { id: m.id, uid: m.uid, snip: snipOf(m) };
+  selId = null; applySel(); showReply();
+  input.focus();
+}
+function showReply() {
+  const bar = $('#replybar'), t = $('#rbText');
+  if (!replying) { bar.classList.remove('show'); return; }
+  const p = prof(replying.uid);
+  t.textContent = '';
+  const n = document.createElement('b'); n.textContent = p.name; n.style.color = p.color;
+  t.append('replying to ', n, ' \u00b7 ' + replying.snip);
+  bar.classList.add('show');
+}
+$('#rbX').onclick = () => { replying = null; showReply(); };
+function jumpTo(id) {
+  const row = [...document.querySelectorAll('#msgs .msg')].find(r => r.dataset.id === id);
+  if (!row) { toast('that message was deleted or is older than what\u2019s loaded.'); return; }
+  row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+  setTimeout(() => row.classList.remove('flash'), 1700);
+}
+
 function renderMsgs(force) {
   const box = $('#msgs');
   const prev = box.scrollTop;
@@ -727,11 +805,12 @@ function renderMsgs(force) {
     const p = prof(m.uid);
     const mine = me && m.uid === me.uid;
     const t = m.createdAt && m.createdAt.toMillis ? m.createdAt.toMillis() : 0;
-    const first = !last || last.uid !== m.uid || t - last.t > 5 * 60 * 1000;
+    const first = !last || last.uid !== m.uid || t - last.t > 5 * 60 * 1000 || !!m.replyTo;
     last = { uid: m.uid, t };
 
     const row = document.createElement('div');
-    row.className = 'msg' + (first ? ' first' : '') + (loaded && !seen.has(m.id) ? ' new' : '');
+    row.className = 'msg' + (first ? ' first' : '') + (m.replyTo ? ' hasreply' : '') + (selId === m.id ? ' sel' : '') + (loaded && !seen.has(m.id) ? ' new' : '');
+    row.dataset.id = m.id;
 
     let av;
     if (first) {
@@ -744,6 +823,16 @@ function renderMsgs(force) {
     }
 
     const body = document.createElement('div'); body.className = 'body';
+    if (m.replyTo) {
+      const rp = prof(m.replyTo.uid);
+      const q = document.createElement('button'); q.type = 'button'; q.className = 'rq';
+      q.setAttribute('aria-label', 'jump to the message being replied to');
+      const rn = document.createElement('span'); rn.className = 'rqname'; rn.textContent = rp.name; rn.style.color = rp.color;
+      const rt = document.createElement('span'); rt.className = 'rqtext'; rt.textContent = m.replyTo.snip || 'message';
+      q.append(rn, rt);
+      q.onclick = () => jumpTo(m.replyTo.id);
+      body.appendChild(q);
+    }
     if (first) {
       const meta = document.createElement('div'); meta.className = 'meta';
       const n = document.createElement('button'); n.type = 'button'; n.className = 'nm';
@@ -751,11 +840,6 @@ function renderMsgs(force) {
       n.onclick = () => showCard(m.uid);
       const tm = document.createElement('time'); tm.textContent = fmtTime(m.createdAt);
       meta.append(n, tm);
-      if (mine) {
-        const del = document.createElement('button'); del.className = 'del'; del.type = 'button'; del.textContent = 'delete';
-        del.onclick = () => deleteMsg(m.id);
-        meta.appendChild(del);
-      }
       body.appendChild(meta);
     }
     if (m.text) {
@@ -765,14 +849,21 @@ function renderMsgs(force) {
     if (m.image && m.image.src) body.appendChild(getPic(m.id, m.image.src, m.image.w, m.image.h, 'image'));
     if (m.file && m.file.id) body.appendChild(fileCard(m.file));
 
-    // Your own follow-up messages: tap to reveal a delete button
-    if (mine && !first) {
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'rowdel'; del.textContent = 'delete';
-      del.onclick = ev => { ev.stopPropagation(); deleteMsg(m.id); };
-      body.appendChild(del);
-      row.addEventListener('click', ev => { if (!ev.target.closest('button')) row.classList.toggle('sel'); });
+    // Hover (desktop) or tap (phone) a message to reply or delete
+    const acts = document.createElement('div'); acts.className = 'macts';
+    const replyBtn = document.createElement('button'); replyBtn.type = 'button'; replyBtn.textContent = 'reply';
+    replyBtn.onclick = ev => { ev.stopPropagation(); startReply(m); };
+    acts.appendChild(replyBtn);
+    if (mine) {
+      const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'dng'; delBtn.textContent = 'delete';
+      delBtn.onclick = ev => { ev.stopPropagation(); selId = null; applySel(); deleteMsg(m.id); };
+      acts.appendChild(delBtn);
     }
-    row.append(av, body);
+    row.addEventListener('click', ev => {
+      if (ev.target.closest('button')) return;
+      selId = selId === m.id ? null : m.id; applySel();
+    });
+    row.append(av, body, acts);
     box.appendChild(row);
   });
   const ids = new Set(msgs.map(m => m.id));
@@ -781,9 +872,50 @@ function renderMsgs(force) {
   box.scrollTop = toBottom ? box.scrollHeight : prev;
 }
 
+// Swipe a message to the right to reply (phones)
+(() => {
+  const box = $('#msgs');
+  let sw = null;
+  box.addEventListener('touchstart', e => {
+    const row = e.target.closest('.msg');
+    if (!row || e.touches.length !== 1) { sw = null; return; }
+    const t = e.touches[0];
+    sw = { row, x: t.clientX, y: t.clientY, dx: 0, on: false };
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!sw) return;
+    const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+      if (dx > 12 && dx > Math.abs(dy) * 1.5) { sw.on = true; sw.row.classList.add('swiping'); }
+      else return;
+    }
+    sw.dx = Math.max(0, Math.min(dx, 100));
+    sw.row.style.transform = 'translateX(' + Math.round(sw.dx * 0.6) + 'px)';
+    sw.row.classList.toggle('armed', sw.dx >= 64);
+  }, { passive: true });
+  const end = () => {
+    if (!sw) return;
+    const { row, dx, on } = sw; sw = null;
+    if (!on) return;
+    row.classList.remove('swiping', 'armed');
+    row.style.transition = 'transform .25s cubic-bezier(.2,.9,.25,1)';
+    row.style.transform = '';
+    setTimeout(() => { row.style.transition = ''; }, 280);
+    if (dx >= 64) {
+      const m = msgs.find(x => x.id === row.dataset.id);
+      if (m) { if (navigator.vibrate) navigator.vibrate(12); startReply(m); }
+    }
+  };
+  box.addEventListener('touchend', end);
+  box.addEventListener('touchcancel', end);
+  box.addEventListener('click', e => { if (!e.target.closest('.msg') && selId) { selId = null; applySel(); } });
+})();
+
 /* ---------- Sending text ---------- */
 const input = $('#msgIn');
 input.addEventListener('input', () => { input.style.height = '44px'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+input.addEventListener('input', () => { if (input.value.trim()) sendTyping(); else stopTyping(); });
 input.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) { e.preventDefault(); $('#send').requestSubmit(); }
 });
@@ -800,6 +932,8 @@ $('#send').onsubmit = async e => {
   const text = input.value.trim();
   if (!text && !pend) return;
   const msg = { uid: me.uid, text, createdAt: stamp() };
+  const rep = replying;
+  if (rep) msg.replyTo = { id: rep.id, uid: rep.uid, snip: rep.snip };
   const att = pend;
   if (att && att.kind === 'file') {
     sending = true;
@@ -816,10 +950,11 @@ $('#send').onsubmit = async e => {
   }
   input.value = ''; input.style.height = '44px';
   pend = null; showPending();
+  replying = null; showReply(); stopTyping();
   stick = true;
   try { await msgCol().add(msg); }
   catch (err) {
-    input.value = text; pend = att; showPending();
+    input.value = text; pend = att; showPending(); replying = rep; showReply();
     if (msg.file) deleteChunks(msg.file);
     toast('message not sent: ' + err.message);
   }
@@ -1043,7 +1178,11 @@ $('#cClose').onclick = closeAllModals;
 $('#pOut').onclick = async () => { closeAllModals(); await beat('offline'); auth.signOut(); };
 $('#lbClose').onclick = e => { e.stopPropagation(); closeLightbox(); };
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeAllModals(); closeDrawer(); closeLightbox(); }
+  if (e.key === 'Escape') {
+    closeAllModals(); closeDrawer(); closeLightbox();
+    if (replying) { replying = null; showReply(); }
+    if (selId) { selId = null; applySel(); }
+  }
 });
 
 /* ---------- View a profile ---------- */
@@ -1215,7 +1354,36 @@ function startPresence() {
   hb = setInterval(() => { if (!document.hidden) beat('online'); }, 120000);
 }
 function stopPresence() { clearInterval(hb); hb = null; }
-document.addEventListener('visibilitychange', () => { if (me) beat(document.hidden ? 'offline' : 'online'); });
+
+// Typing indicators ride along on the presence record, so no new rules are needed
+const convKey = () => (cur.kind === 'dm' ? 'd:' : 'c:') + cur.id;
+function sendTyping() {
+  if (!me) return;
+  const now = Date.now(), k = convKey();
+  if (k === typingKey && now - lastTypeWrite < 3000) return;
+  typingKey = k; lastTypeWrite = now;
+  db.collection('presence').doc(me.uid).set({ typingIn: k, typingAt: stamp() }, { merge: true }).catch(() => {});
+}
+function stopTyping() {
+  if (!typingKey) return;
+  typingKey = ''; lastTypeWrite = 0;
+  if (me) db.collection('presence').doc(me.uid).set({ typingIn: '' }, { merge: true }).catch(() => {});
+}
+function renderTyping() {
+  const el = $('#typing');
+  if (!me) { el.classList.remove('on'); return; }
+  const now = Date.now(), k = convKey();
+  const names = Object.keys(typing)
+    .filter(u => u !== me.uid && typing[u].k === k && now - typing[u].seen < 6500)
+    .map(u => prof(u).name);
+  if (!names.length) { el.classList.remove('on'); return; }
+  $('#ttxt').textContent = names.length === 1 ? names[0] + ' is typing\u2026'
+    : names.length === 2 ? names[0] + ' and ' + names[1] + ' are typing\u2026'
+    : 'several people are typing\u2026';
+  el.classList.add('on');
+}
+setInterval(renderTyping, 1000);
+document.addEventListener('visibilitychange', () => { if (me) { if (document.hidden) stopTyping(); beat(document.hidden ? 'offline' : 'online'); } });
 window.addEventListener('pagehide', () => beat('offline'));
 // refresh "last seen" times and stale online dots
 setInterval(() => { if (me) { renderMembers(); renderDMs(); renderFriends(); refreshCard(); } }, 30000);
