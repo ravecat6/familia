@@ -63,7 +63,7 @@ header .icon{position:relative;display:grid;place-items:center;width:40px;height
 header .icon:hover{background:var(--raised)}
 header h2{flex:1;min-width:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,7vw,28px);line-height:1.35;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-#msgs{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:2px}
+#msgs{flex:1;overflow-y:auto;padding:12px 12px 22px;display:flex;flex-direction:column;gap:2px}
 #msgs.chfade{animation:fadein .35s ease}
 .empty{margin:auto;color:var(--muted);text-align:center;padding:24px}
 .msg{display:flex;gap:10px;margin-top:2px}
@@ -76,6 +76,16 @@ header h2{flex:1;min-width:0;font-family:var(--serif);font-weight:400;font-size:
 .av.ghost{height:0;min-height:0}
 .av.sm{width:28px;height:28px;font-size:15px}
 .av.big{width:84px;height:84px;font-size:44px}
+.av{font-weight:700;line-height:1}
+.hexrow{display:flex;gap:10px;align-items:center}
+#pColorPick{flex:none;width:46px;height:46px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
+#pColorPick::-webkit-color-swatch-wrapper{padding:0}
+#pColorPick::-webkit-color-swatch{border:0;border-radius:8px}
+.hexrow #pHex{flex:1;width:auto;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
+.hexhint{min-height:20px;margin-top:6px;font-size:13px;color:var(--muted)}
+.hexhint.bad{color:var(--danger)}
+.namepv{margin-top:4px;font-size:15px;color:var(--muted)}
+.namepv b{font-weight:700}
 #meBtn.av{width:40px;height:40px;font-size:20px;box-shadow:0 0 0 1px var(--line)}
 
 .body{min-width:0;flex:1}
@@ -137,9 +147,12 @@ form#send textarea:focus{outline:none;border-color:var(--muted)}
 .sec .chip{padding:5px 11px;font-size:12px}
 .count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;margin-left:6px}
 .hint{color:var(--muted);font-size:14px;padding:6px 4px}
-#chList button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:500}
-#chList button:hover{color:var(--text)}
-#chList button.on{background:var(--raised);color:var(--text)}
+#chList .chrow{display:flex;align-items:center;gap:2px;border-radius:10px}
+#chList .chrow.on{background:var(--raised)}
+#chList .chbtn{flex:1;min-width:0;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chList .chbtn:hover,#chList .chrow.on .chbtn{color:var(--text)}
+#chList .chdel{flex:none;width:34px;height:34px;margin-right:4px;border-radius:8px;color:var(--muted);font-size:20px;line-height:1}
+#chList .chdel:hover{color:var(--danger);background:rgba(210,98,90,.1)}
 #newCh{margin-top:8px}
 .dmrow,.mrow{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:10px;text-align:left;color:var(--soft)}
 .dmrow:hover,.mrow:hover{background:var(--raised)}
@@ -292,8 +305,14 @@ form#send textarea:focus{outline:none;border-color:var(--muted)}
     <input type="file" accept="image/*" id="avFile" class="hidden">
     <input type="file" accept="image/*" id="bnFile" class="hidden">
     <label class="field"><span>display name</span><input id="pName" maxlength="24"></label>
-    <div class="field"><span>emoji (shown when you have no photo)</span><div class="picks" id="pEmoji"></div></div>
-    <div class="field"><span>color</span><div class="picks colors" id="pColor"></div></div>
+    <div class="field"><span>name color</span>
+      <div class="hexrow">
+        <input type="color" id="pColorPick" aria-label="pick a name color">
+        <input type="text" id="pHex" maxlength="7" placeholder="#ece9e2" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="hex color code">
+      </div>
+      <div class="hexhint" id="hexHint"></div>
+      <div class="namepv">in chat: <b id="pvNm"></b></div>
+    </div>
     <label class="field"><span>bio</span><textarea id="pBio" maxlength="140"></textarea></label>
     <div class="error" id="pErr" role="alert"></div>
     <button class="btn" id="pSave">save changes</button>
@@ -350,8 +369,7 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const $ = s => document.querySelector(s);
 
-const COLORS = ['#ece9e2','#a9a8ad','#6f86a3','#b5424d','#c9a45c','#7f9a85','#8a6b8e','#d98e73'];
-const EMOJI = ['😀','😎','🤠','🥳','🤖','👻','🐱','🐶','🦊','🐸','🐼','🦄','🔥','⚡','🌙','🍕'];
+const DEFAULT_COLOR = '#ece9e2';
 
 let me = null, profiles = {}, channels = [], channel = 'general', msgs = [];
 let unsubs = [], unsubMsgs = null, signupName = '', mode = 'login', stick = false;
@@ -360,7 +378,7 @@ let pend = null; // image waiting to be sent: {busy:true} or {data,w,h}
 let cur = { kind: 'channel', id: 'general', uid: null }; // what the chat is showing: a channel or a dm
 let rel = {}, presence = {}, latest = {}, lastRead = {}, dmWatch = new Map(), relLoaded = false, cardUid = null;
 const pairId = (a, b) => [a, b].sort().join('_');
-let draft = { emoji: EMOJI[0], color: COLORS[0], avatar: '', banner: '' };
+let draft = { color: DEFAULT_COLOR, avatar: '', banner: '' };
 
 /* ---------- Small helpers ---------- */
 let toastT;
@@ -421,7 +439,7 @@ auth.onAuthStateChanged(async u => {
     const snap = await ref.get();
     const created = firebase.firestore.Timestamp.fromDate(new Date(u.metadata.creationTime || Date.now()));
     if (!snap.exists) {
-      await ref.set({ name: signupName || (u.email || 'friend').split('@')[0], emoji: EMOJI[0], color: COLORS[0], bio: '', avatar: '', banner: '', joinedAt: created });
+      await ref.set({ name: signupName || (u.email || 'friend').split('@')[0], color: DEFAULT_COLOR, bio: '', avatar: '', banner: '', joinedAt: created });
     } else if (!snap.data().joinedAt) {
       await ref.set({ joinedAt: created }, { merge: true });
     }
@@ -483,8 +501,11 @@ function startApp() {
 
   unsubs.push(db.collection('channels').onSnapshot(async s => {
     if (s.empty) { await db.collection('channels').doc('general').set({ name: 'general' }); return; }
-    channels = s.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a, b) => a.name.localeCompare(b.name));
+    channels = s.docs.map(d => ({ id: d.id, name: d.data().name, createdBy: d.data().createdBy || null })).sort((a, b) => a.name.localeCompare(b.name));
     if (!channels.some(c => c.id === channel)) channel = channels[0].id;
+    if (cur.kind === 'channel' && unsubMsgs && !channels.some(c => c.id === cur.id)) {
+      toast('that channel was deleted.'); openChannel(channel); return;
+    }
     renderChannels();
     if (!unsubMsgs) openChannel(channel);
   }, e => console.error(e)));
@@ -531,16 +552,20 @@ function refreshTitle() {
 }
 
 /* ---------- Rendering ---------- */
-const prof = uid => profiles[uid] || { name: 'unknown', emoji: '👤', color: '#6b7f8d', bio: '', avatar: '', banner: '' };
+const prof = uid => profiles[uid] || { name: 'unknown', color: '#6b7f8d', bio: '', avatar: '', banner: '' };
 
+// No photo? Show the first letter of the name, in the name color.
 function setAv(el, p) {
   el.textContent = '';
-  el.style.background = p.color;
   if (p.avatar) {
+    el.style.background = p.color; el.style.color = '';
     const i = document.createElement('img');
     i.src = p.avatar; i.alt = '';
     el.appendChild(i);
-  } else el.textContent = p.emoji;
+  } else {
+    el.style.background = '#242428'; el.style.color = p.color;
+    el.textContent = ([...(p.name || '?')][0] || '?').toUpperCase();
+  }
 }
 function setBanner(el, p) {
   el.style.backgroundColor = p.color;
@@ -556,12 +581,19 @@ function renderMe() {
 function renderChannels() {
   const box = $('#chList'); box.textContent = '';
   channels.forEach(c => {
-    const b = document.createElement('button');
-    b.textContent = '# ' + c.name;
     const here = cur.kind === 'channel' && c.id === channel;
-    if (here) b.className = 'on';
+    const row = document.createElement('div'); row.className = 'chrow' + (here ? ' on' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chbtn';
+    b.textContent = '# ' + c.name;
     b.onclick = () => { closeDrawer(); if (!here) openChannel(c.id); };
-    box.appendChild(b);
+    row.appendChild(b);
+    if (me && c.createdBy === me.uid) {
+      const d = document.createElement('button'); d.type = 'button'; d.className = 'chdel';
+      d.textContent = '\u00d7'; d.setAttribute('aria-label', 'delete #' + c.name);
+      d.onclick = () => deleteChannel(c);
+      row.appendChild(d);
+    }
+    box.appendChild(row);
   });
 }
 
@@ -959,11 +991,45 @@ $('#newCh').onclick = async () => {
   const id = raw.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
   if (!id) return;
   try {
-    await db.collection('channels').doc(id).set({ name: id });
+    await db.collection('channels').doc(id).set({ name: id, createdBy: me.uid });
     closeDrawer();
     setTimeout(() => openChannel(id), 300);
   } catch (e) { alert('could not create channel: ' + e.message); }
 };
+
+// Only the person who made a channel can delete it (and its messages)
+async function deleteChannel(c) {
+  if (!me || c.createdBy !== me.uid) return;
+  if (!confirm('delete #' + c.name + ' and all its messages? this can\u2019t be undone.')) return;
+  closeDrawer();
+  if (cur.kind === 'channel' && cur.id === c.id) {
+    const other = channels.find(x => x.id !== c.id);
+    if (other) openChannel(other.id);
+  }
+  toast('deleting #' + c.name + '\u2026');
+  try {
+    const col = db.collection('channels').doc(c.id).collection('messages');
+    for (;;) {
+      const snap = await col.limit(100).get();
+      if (snap.empty) break;
+      const docs = snap.docs;
+      for (let i = 0; i < docs.length; i += 20) {
+        await Promise.all(docs.slice(i, i + 20).map(async d => {
+          const v = d.data();
+          if (v.file && v.file.id && v.uid === me.uid) await deleteChunks(v.file);
+          await d.ref.delete();
+        }));
+      }
+    }
+    await db.collection('channels').doc(c.id).delete();
+    toast('channel deleted.');
+  } catch (e) {
+    console.error(e);
+    toast(e.code === 'permission-denied'
+      ? 'could not delete it. the firestore rules need the latest update.'
+      : 'could not delete the channel: ' + e.message);
+  }
+}
 
 /* ---------- Modals ---------- */
 function closeAllModals() {
@@ -1031,12 +1097,12 @@ async function sendReq(uid) {
       users: [me.uid, uid].sort(), requester: me.uid, status: 'pending', createdAt: stamp()
     });
     toast('friend request sent.');
-  } catch (e) { toast('could not send the request: ' + e.message); }
+  } catch (e) { toast(e.code === 'permission-denied' ? 'friends aren\u2019t set up in firestore yet. the rules need the latest update.' : 'could not send the request: ' + e.message); }
 }
 async function acceptReq(uid) {
   if (!rel[uid]) return;
   try { await db.collection('friendships').doc(rel[uid].id).update({ status: 'accepted' }); toast('you\u2019re now friends.'); }
-  catch (e) { toast('could not accept: ' + e.message); }
+  catch (e) { toast(e.code === 'permission-denied' ? 'friends aren\u2019t set up in firestore yet. the rules need the latest update.' : 'could not accept: ' + e.message); }
 }
 async function removeRel(uid, ask) {
   if (!rel[uid]) return;
@@ -1155,33 +1221,50 @@ window.addEventListener('pagehide', () => beat('offline'));
 setInterval(() => { if (me) { renderMembers(); renderDMs(); renderFriends(); refreshCard(); } }, 30000);
 
 /* ---------- Edit your profile ---------- */
-const emojiBtns = [], colorBtns = [];
-function buildPicks() {
-  EMOJI.forEach(em => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = em;
-    b.onclick = () => { draft.emoji = em; drawPicks(); };
-    $('#pEmoji').appendChild(b); emojiBtns.push([em, b]);
-  });
-  COLORS.forEach(c => {
-    const b = document.createElement('button'); b.type = 'button'; b.style.background = c;
-    b.setAttribute('aria-label', 'color ' + c);
-    b.onclick = () => { draft.color = c; drawPicks(); };
-    $('#pColor').appendChild(b); colorBtns.push([c, b]);
-  });
+const HEX_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+function normHex(v) {
+  const m = HEX_RE.exec((v || '').trim());
+  if (!m) return null;
+  let h = m[1].toLowerCase();
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  return '#' + h;
+}
+// Needs roughly 3:1 contrast against the near-black background, so names stay readable.
+function readable(hex) {
+  const ch = i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
+  return (L + 0.05) / 0.053 >= 3;
 }
 function drawPicks() {
-  emojiBtns.forEach(([em, b]) => b.classList.toggle('on', em === draft.emoji));
-  colorBtns.forEach(([c, b]) => b.classList.toggle('on', c === draft.color));
-  setAv($('#pvAv'), draft);
-  setBanner($('#pvBanner'), draft);
+  const name = $('#pName').value.trim() || prof(me.uid).name;
+  const pv = { name, color: draft.color, avatar: draft.avatar, banner: draft.banner };
+  setAv($('#pvAv'), pv);
+  setBanner($('#pvBanner'), pv);
+  const nm = $('#pvNm'); nm.textContent = name; nm.style.color = draft.color;
 }
-buildPicks();
+function setColor(hex, fromField) {
+  draft.color = hex;
+  $('#pColorPick').value = hex;
+  if (!fromField) $('#pHex').value = hex;
+  const hint = $('#hexHint');
+  if (readable(hex)) { hint.textContent = ''; hint.classList.remove('bad'); }
+  else { hint.textContent = 'that\u2019s too dark to read in chat. try a lighter one.'; hint.classList.add('bad'); }
+  drawPicks();
+}
+$('#pColorPick').addEventListener('input', e => setColor(e.target.value.toLowerCase(), false));
+$('#pHex').addEventListener('input', e => {
+  const hex = normHex(e.target.value), hint = $('#hexHint');
+  if (hex) setColor(hex, true);
+  else { hint.classList.remove('bad'); hint.textContent = e.target.value.trim() ? 'type a hex code like #ff8a65' : ''; }
+});
+$('#pHex').addEventListener('blur', e => { const hex = normHex(e.target.value); if (hex) e.target.value = hex; });
+$('#pName').addEventListener('input', () => drawPicks());
 
 function openEdit() {
   const p = prof(me.uid);
-  draft = { emoji: p.emoji, color: p.color, avatar: p.avatar || '', banner: p.banner || '' };
+  draft = { color: normHex(p.color) || DEFAULT_COLOR, avatar: p.avatar || '', banner: p.banner || '' };
   $('#pName').value = p.name; $('#pBio').value = p.bio || ''; $('#pErr').textContent = '';
-  drawPicks();
+  setColor(draft.color, false);
   $('#modal').classList.add('open');
 }
 $('#meBtn').onclick = openEdit;
@@ -1223,9 +1306,13 @@ $('#bnClear').onclick = () => { draft.banner = ''; drawPicks(); };
 $('#pSave').onclick = async () => {
   const name = $('#pName').value.trim();
   if (!name) { $('#pErr').textContent = 'display name can\u2019t be empty.'; return; }
+  const hex = normHex($('#pHex').value);
+  if (!hex) { $('#pErr').textContent = 'that hex code isn\u2019t valid. it should look like #ff8a65.'; return; }
+  if (!readable(hex)) { $('#pErr').textContent = 'that name color is too dark to read in chat. try a lighter one.'; return; }
+  draft.color = hex;
   try {
     await db.collection('users').doc(me.uid).set({
-      name, emoji: draft.emoji, color: draft.color, bio: $('#pBio').value.trim(),
+      name, color: draft.color, bio: $('#pBio').value.trim(),
       avatar: draft.avatar, banner: draft.banner
     }, { merge: true });
     closeAllModals();
